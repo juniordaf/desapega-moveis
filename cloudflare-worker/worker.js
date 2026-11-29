@@ -25,6 +25,51 @@ function base64Utf8(value) {
   for (let i = 0; i < bytes.length; i += 0x8000) binary += String.fromCharCode(...bytes.subarray(i, i + 0x8000));
   return btoa(binary);
 }
+function decodeBase64Utf8(value) {
+  const binary = atob(String(value || "").replace(/\\s/g, ""));
+  const bytes = Uint8Array.from(binary, char => char.charCodeAt(0));
+  return new TextDecoder().decode(bytes);
+}
+function referencedImagePaths(products) {
+  const paths = new Set();
+  for (const product of products || []) {
+    const candidates = [product?.imagem, ...(Array.isArray(product?.imagens) ? product.imagens.map(photo => photo?.src) : [])];
+    for (const candidate of candidates) {
+      const path = String(candidate || "").replace(/^\\.\\//, "");
+      if (/^imagens\\/[a-zA-Z0-9._-]+$/.test(path)) paths.add(path);
+    }
+  }
+  return paths;
+}
+async function deleteImageFile(env, path) {
+  const encoded = path.split("/").map(encodeURIComponent).join("/");
+  const url = `https://api.github.com/repos/${env.GITHUB_OWNER}/${env.GITHUB_REPO}/contents/${encoded}`;
+  const headers = {
+    "Authorization": `Bearer ${env.GITHUB_TOKEN}`,
+    "Accept": "application/vnd.github+json",
+    "X-GitHub-Api-Version": "2022-11-28",
+    "User-Agent": "desapega-moveis-publisher"
+  };
+  const existing = await fetch(url, { headers });
+  if (existing.status === 404) return false;
+  const file = await existing.json().catch(() => ({}));
+  if (!existing.ok || !file.sha) throw new Error(file?.message || `Não foi possível verificar a foto ${path} antes da remoção.`);
+  const removed = await fetch(url, {
+    method: "DELETE",
+    headers: { ...headers, "Content-Type": "application/json" },
+    body: JSON.stringify({
+      message: `Remove foto não utilizada do catálogo: ${path}`,
+      sha: file.sha,
+      branch: env.GITHUB_BRANCH || "main"
+    })
+  });
+  if (!removed.ok) {
+    const error = await removed.json().catch(() => ({}));
+    throw new Error(error?.message || `GitHub não conseguiu remover ${path}.`);
+  }
+  return true;
+}
+
 function safeId(value) {
   return String(value ?? "item").replace(/[^a-zA-Z0-9_-]/g, "-").slice(0, 48) || "item";
 }
@@ -86,6 +131,18 @@ async function publish(request, env, origin) {
     return json({ ok: false, error: "Lista de anúncios inválida. O limite é de 200 móveis." }, 400, origin);
   }
   try {
+    // Lê o catálogo anterior para identificar fotos que deixarão de ser usadas.
+    const previousCatalog = await github(env, "produtos.js");
+    let previousProducts = [];
+    if (previousCatalog.response.ok && previousCatalog.body?.content) {
+      const oldSource = decodeBase64Utf8(previousCatalog.body.content);
+      const oldMatch = oldSource.match(/const\\s+produtos\\s*=\\s*(\\[[\\s\\S]*\\])\\s*;?/);
+      if (!oldMatch) throw new Error("Não foi possível interpretar o catálogo atual. Nenhuma publicação foi feita.");
+      previousProducts = JSON.parse(oldMatch[1]);
+      if (!Array.isArray(previousProducts)) throw new Error("O catálogo publicado possui formato inválido.");
+    }
+    const previousImagePaths = referencedImagePaths(previousProducts);
+
     const products = [];
     const ids = new Set();
     for (const original of body.products) {
@@ -126,10 +183,27 @@ async function publish(request, env, origin) {
     }
     const source = "/* Catálogo publicado pelo painel administrativo Desapega Móveis. */\nconst produtos = " + JSON.stringify(products, null, 2) + ";\n";
     const commit = await putFile(env, "produtos.js", source, "Publica catálogo pelo painel Desapega Móveis");
+
+    // Remove do repositório fotos que não são mais referenciadas por nenhum anúncio.
+    // Isso acontece somente depois de produtos.js apontar para o novo catálogo.
+    const currentImagePaths = referencedImagePaths(products);
+    const cleanupWarnings = [];
+    let deletedImages = 0;
+    for (const path of previousImagePaths) {
+      if (!currentImagePaths.has(path)) {
+        try {
+          if (await deleteImageFile(env, path)) deletedImages++;
+        } catch (cleanupError) {
+          cleanupWarnings.push(`${path}: ${cleanupError.message}`);
+        }
+      }
+    }
     return json({
       ok: true,
       message: "Catálogo publicado no GitHub com sucesso.",
       products,
+      deletedImages,
+      cleanupWarnings,
       commit: commit?.commit?.sha || null,
       commitUrl: commit?.commit?.html_url || null
     }, 200, origin);
