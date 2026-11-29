@@ -1,0 +1,57 @@
+DESAPEGA MÓVEIS — GUIA RÁPIDO
+================================
+
+O que está pronto
+- Catálogo responsivo para celular e computador.
+- Fotos, nome, categoria, descrição e preço dos móveis.
+- Busca e filtros por categoria.
+- Carrinho salvo no navegador do visitante.
+- Envio da seleção pelo WhatsApp 85 99123-3333.
+- Localização informada: Barro Duro, Maceió/AL.
+- Não existe pagamento pelo site.
+
+COMO CADASTRAR UM MÓVEL
+1. Coloque a foto do produto dentro da pasta "imagens".
+2. Abra o arquivo produtos.js.
+3. Dentro do array "produtos", adicione um objeto como este:
+
+{
+  id: 1,
+  nome: "Mesa de jantar",
+  categoria: "Mesas",
+  preco: 450.00,
+  descricao: "Mesa de madeira em bom estado.",
+  imagem: "imagens/mesa-jantar.jpg",
+  disponivel: true
+},
+
+4. Salve o arquivo. O último produto do array não precisa de vírgula.
+5. Para publicar, envie as alterações ao repositório do GitHub.
+
+COMO EXCLUIR OU RETIRAR UM ANÚNCIO
+- Apague o objeto do produto em produtos.js; ou
+- Altere disponivel: true para disponivel: false para ocultá-lo temporariamente.
+
+IMPORTANTE SOBRE AS FOTOS
+- Use JPG, PNG ou WebP.
+- Prefira imagens nítidas, bem iluminadas e com o móvel inteiro visível.
+- Use nomes simples, sem espaços ou acentos.
+
+PUBLICAÇÃO GRATUITA COM GITHUB PAGES
+1. Crie uma conta em https://github.com, se ainda não tiver.
+2. Crie um repositório público chamado "desapega-moveis".
+3. Envie todos os arquivos e a pasta "imagens" para a raiz do repositório.
+4. No repositório, entre em Settings > Pages.
+5. Em "Build and deployment", selecione "Deploy from a branch".
+6. Escolha a branch "main" e a pasta "/ (root)"; clique em Save.
+7. Aguarde a publicação. O endereço será semelhante a:
+   https://SEU-USUARIO.github.io/desapega-moveis/
+
+Para atualizar anúncios, altere produtos.js e envie a atualização ao GitHub.
+
+OBSERVAÇÕES
+- O site não processa pagamentos nem confirma reservas.
+- O carrinho fica salvo no navegador do próprio visitante.
+- O botão WhatsApp abre uma conversa com a mensagem preenchida; o visitante ainda precisa tocar em Enviar.
+- O endereço do GitHub Pages é gratuito. Domínio próprio é opcional e normalmente pago.
+- As imagens de produtos são fornecidas por você; o projeto começa sem anúncios fictícios.

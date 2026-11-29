@@ -1,0 +1,84 @@
+const WHATSAPP_NUMBER = "5585991233333";
+const STORE_LOCATION = "Barro Duro, Maceió/AL";
+const CART_KEY = "desapega-moveis-cart";
+
+const grid = document.getElementById("product-grid");
+const emptyCatalog = document.getElementById("empty-catalog");
+const cartDrawer = document.getElementById("cart-drawer");
+const overlay = document.getElementById("overlay");
+const cartItemsEl = document.getElementById("cart-items");
+const cartEmpty = document.getElementById("cart-empty");
+const cartSummary = document.getElementById("cart-summary");
+const toast = document.getElementById("toast");
+let cart = JSON.parse(localStorage.getItem(CART_KEY) || "[]");
+let activeCategory = "Todos";
+let searchTerm = "";
+
+const money = value => Number(value).toLocaleString("pt-BR", {style:"currency",currency:"BRL"});
+const safe = value => String(value ?? "").replace(/[&<>"']/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+function saveCart(){localStorage.setItem(CART_KEY,JSON.stringify(cart));renderCart();}
+function showToast(message){toast.textContent=message;toast.classList.add("show");setTimeout(()=>toast.classList.remove("show"),2100);}
+
+function renderCategories(){
+  const categories = ["Todos", ...new Set(produtos.filter(p=>p.disponivel!==false).map(p=>p.categoria).filter(Boolean))];
+  document.getElementById("categories").innerHTML = categories.map(c=>`<button class="category-chip ${activeCategory===c?"active":""}" data-category="${safe(c)}">${safe(c)}</button>`).join("");
+  document.querySelectorAll(".category-chip").forEach(btn=>btn.addEventListener("click",()=>{activeCategory=btn.dataset.category;renderCategories();renderProducts();}));
+}
+function renderProducts(){
+  const available = produtos.filter(p=>p.disponivel!==false);
+  const filtered = available.filter(p=>(activeCategory==="Todos"||p.categoria===activeCategory)&&(`${p.nome} ${p.descricao||""} ${p.categoria||""}`).toLowerCase().includes(searchTerm));
+  emptyCatalog.hidden = filtered.length>0;
+  grid.innerHTML = filtered.map(p=>`
+    <article class="product-card">
+      ${p.imagem ? `<img class="product-photo" src="${safe(p.imagem)}" alt="${safe(p.nome)}" loading="lazy" onerror="this.outerHTML='<div class=&quot;photo-placeholder&quot;>⌂</div>'">` : `<div class="photo-placeholder">⌂</div>`}
+      <div class="product-info">
+        <span class="product-category">${safe(p.categoria||"Móvel")}</span>
+        <h3>${safe(p.nome)}</h3>
+        <p class="product-description">${safe(p.descricao||"Consulte mais informações pelo WhatsApp.")}</p>
+        <div class="product-bottom"><strong class="price">${money(p.preco)}</strong><button class="add-button" data-add="${safe(p.id)}">Adicionar +</button></div>
+      </div>
+    </article>`).join("");
+  grid.querySelectorAll("[data-add]").forEach(btn=>btn.addEventListener("click",()=>addToCart(btn.dataset.add)));
+}
+function addToCart(id){
+  const product=produtos.find(p=>String(p.id)===String(id));
+  if(!product)return;
+  const existing=cart.find(i=>String(i.id)===String(id));
+  if(existing) existing.quantidade+=1; else cart.push({id:product.id,quantidade:1});
+  saveCart();showToast("Móvel adicionado ao carrinho.");
+}
+function renderCart(){
+  const count=cart.reduce((sum,i)=>sum+i.quantidade,0);
+  document.getElementById("cart-count").textContent=count;
+  const valid=cart.map(i=>({...i,produto:produtos.find(p=>String(p.id)===String(i.id))})).filter(i=>i.produto&&i.produto.disponivel!==false);
+  cart=valid.map(i=>({id:i.id,quantidade:i.quantidade}));
+  localStorage.setItem(CART_KEY,JSON.stringify(cart));
+  cartEmpty.hidden=valid.length>0;
+  cartSummary.hidden=valid.length===0;
+  cartItemsEl.innerHTML=valid.map(({produto:p,quantidade:q})=>`
+    <div class="cart-row">
+      ${p.imagem?`<img class="cart-thumb" src="${safe(p.imagem)}" alt="">`:`<div class="cart-thumb"></div>`}
+      <div><h4>${safe(p.nome)}</h4><small>${q} × ${money(p.preco)} = <strong>${money(p.preco*q)}</strong></small></div>
+      <button class="remove-item" data-remove="${safe(p.id)}">Remover</button>
+    </div>`).join("");
+  cartItemsEl.querySelectorAll("[data-remove]").forEach(btn=>btn.addEventListener("click",()=>{cart=cart.filter(i=>String(i.id)!==btn.dataset.remove);saveCart();}));
+  const total=valid.reduce((sum,i)=>sum+i.produto.preco*i.quantidade,0);
+  document.getElementById("cart-total").textContent=money(total);
+}
+function openCart(){cartDrawer.classList.add("open");cartDrawer.setAttribute("aria-hidden","false");overlay.hidden=false;document.body.style.overflow="hidden";}
+function closeCart(){cartDrawer.classList.remove("open");cartDrawer.setAttribute("aria-hidden","true");overlay.hidden=true;document.body.style.overflow="";}
+function sendWhatsApp(){
+  const lines=cart.map(i=>{const p=produtos.find(x=>String(x.id)===String(i.id));return p?`• ${p.nome} — ${i.quantidade} x ${money(p.preco)} = ${money(p.preco*i.quantidade)}`:null;}).filter(Boolean);
+  if(!lines.length)return;
+  const total=cart.reduce((sum,i)=>{const p=produtos.find(x=>String(x.id)===String(i.id));return sum+(p?p.preco*i.quantidade:0);},0);
+  const message=`Olá! Tenho interesse nestes móveis da Desapega Móveis:\n\n${lines.join("\n")}\n\n*Total da seleção: ${money(total)}*\n\nLocalização dos móveis: ${STORE_LOCATION}\n\nGostaria de confirmar a disponibilidade e combinar a negociação.`;
+  window.open(`https://wa.me/${WHATSAPP_NUMBER}?text=${encodeURIComponent(message)}`,"_blank","noopener");
+}
+document.getElementById("open-cart").addEventListener("click",openCart);
+document.getElementById("close-cart").addEventListener("click",closeCart);
+overlay.addEventListener("click",closeCart);
+document.getElementById("send-whatsapp").addEventListener("click",sendWhatsApp);
+document.getElementById("search").addEventListener("input",e=>{searchTerm=e.target.value.trim().toLowerCase();renderProducts();});
+document.getElementById("footer-whatsapp").href=`https://wa.me/${WHATSAPP_NUMBER}`;
+document.getElementById("year").textContent=new Date().getFullYear();
+renderCategories();renderProducts();renderCart();

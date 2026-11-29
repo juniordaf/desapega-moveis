@@ -1,0 +1,74 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#243b35">
+  <meta name="description" content="Desapega Móveis — bons móveis, boas oportunidades em Maceió/AL.">
+  <title>Desapega Móveis | Bons móveis, boas oportunidades</title>
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+  <header class="topbar">
+    <a class="brand" href="#" aria-label="Desapega Móveis - início">
+      <span class="brand-icon" aria-hidden="true">⌂</span>
+      <span><strong>Desapega Móveis</strong><small>Bons móveis. Boas oportunidades.</small></span>
+    </a>
+    <button class="cart-button" id="open-cart" type="button">
+      Meu carrinho <span class="cart-count" id="cart-count">0</span>
+    </button>
+  </header>
+
+  <main>
+    <section class="hero">
+      <div class="hero-copy">
+        <p class="eyebrow">MÓVEIS EM MACEIÓ • ALAGOAS</p>
+        <h1>Encontre uma boa oportunidade para sua casa.</h1>
+        <p>Confira os móveis disponíveis, escolha seus favoritos e fale diretamente pelo WhatsApp.</p>
+        <a class="hero-link" href="#catalogo">Ver móveis disponíveis <span>↓</span></a>
+      </div>
+      <div class="hero-art" aria-hidden="true">
+        <div class="sun"></div><div class="sofa"><i></i><b></b><em></em></div>
+        <div class="plant"><i></i><b></b><em></em></div>
+      </div>
+    </section>
+
+    <section class="catalog-section" id="catalogo">
+      <div class="section-heading">
+        <div><p class="eyebrow">NOSSO CATÁLOGO</p><h2>Móveis disponíveis</h2></div>
+        <label class="search-box"><span aria-hidden="true">⌕</span><input id="search" type="search" placeholder="Buscar móvel..." aria-label="Buscar móvel"></label>
+      </div>
+      <div class="category-row" id="categories"></div>
+      <div class="product-grid" id="product-grid"></div>
+      <div class="empty-catalog" id="empty-catalog" hidden>
+        <div class="empty-icon">⌂</div>
+        <h3>Novas oportunidades em breve</h3>
+        <p>No momento, não há móveis publicados. Volte em breve para conferir as novidades.</p>
+      </div>
+    </section>
+
+    <section class="location-strip">
+      <div class="location-icon">⌖</div>
+      <div><strong>Estamos no Barro Duro</strong><p>Maceió – AL. Consulte disponibilidade e combine a retirada pelo WhatsApp.</p></div>
+    </section>
+  </main>
+
+  <footer><strong>Desapega Móveis</strong><span>© <span id="year"></span> • Maceió/AL</span><a href="#" id="footer-whatsapp">Fale conosco pelo WhatsApp</a></footer>
+
+  <div class="overlay" id="overlay" hidden></div>
+  <aside class="cart-drawer" id="cart-drawer" aria-label="Carrinho de compras" aria-hidden="true">
+    <div class="drawer-head"><div><p class="eyebrow">SELEÇÃO</p><h2>Meu carrinho</h2></div><button class="icon-button" id="close-cart" aria-label="Fechar carrinho">×</button></div>
+    <div class="cart-items" id="cart-items"></div>
+    <div class="cart-empty" id="cart-empty"><span>▢</span><strong>Seu carrinho está vazio</strong><p>Adicione os móveis que despertaram seu interesse.</p></div>
+    <div class="cart-summary" id="cart-summary" hidden>
+      <div class="total-line"><span>Total da seleção</span><strong id="cart-total">R$ 0,00</strong></div>
+      <p>O envio do pedido não realiza pagamento nem reserva automática do produto.</p>
+      <button class="whatsapp-button" id="send-whatsapp">Enviar seleção pelo WhatsApp <span>↗</span></button>
+    </div>
+  </aside>
+
+  <div class="toast" id="toast" role="status" aria-live="polite"></div>
+  <script src="produtos.js"></script>
+  <script src="script.js"></script>
+</body>
+</html>
