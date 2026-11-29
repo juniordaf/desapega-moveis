@@ -50,6 +50,6 @@ const produtos = [
         "legenda": "2. sofacama"
       }
     ],
-    "disponivel": true
+    "disponivel": false
   }
 ];
