@@ -1,0 +1,72 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Administração | Desapega Móveis</title>
+<style>
+:root{--green:#243b35;--gold:#b58a55;--cream:#f5f3ef;--muted:#6e7772;--line:#e5e2dc}
+*{box-sizing:border-box}body{margin:0;background:#f7f7f5;color:#26352f;font:15px/1.5 Arial,sans-serif}
+header{background:#fff;border-bottom:1px solid var(--line);padding:18px max(20px,calc((100% - 1050px)/2));display:flex;justify-content:space-between;align-items:center;gap:12px}
+header a{color:var(--green);font-weight:700;text-decoration:none}.wrap{max-width:1050px;margin:28px auto;padding:0 18px}
+h1{font-size:28px;margin:0 0 5px}h2{font-size:19px;margin:0 0 14px}.muted{color:var(--muted)}
+.notice{background:#fff7e9;border:1px solid #ead8b9;border-radius:12px;padding:14px 16px;margin:18px 0 22px}
+.layout{display:grid;grid-template-columns:1fr 1.15fr;gap:18px}.panel{background:#fff;border:1px solid var(--line);border-radius:14px;padding:20px;box-shadow:0 4px 15px #1a2b1e08}
+label{display:block;font-weight:700;font-size:13px;margin:12px 0 5px}input,textarea,select{width:100%;padding:11px 12px;border:1px solid #d8ddd9;border-radius:8px;font:inherit;background:white;color:#26352f}textarea{min-height:82px;resize:vertical}
+.row{display:grid;grid-template-columns:1fr 1fr;gap:10px}.btn{border:0;border-radius:9px;padding:11px 15px;font-weight:700;cursor:pointer;background:var(--green);color:white}.btn.secondary{background:#edf1ee;color:var(--green);border:1px solid #d8e0da}.btn.danger{background:#fff0ef;color:#a23b35;border:1px solid #f0ceca}.actions{display:flex;gap:8px;flex-wrap:wrap;margin-top:16px}
+.product{border:1px solid var(--line);border-radius:10px;padding:12px;display:flex;gap:12px;align-items:center;margin:9px 0}.product img{width:76px;height:70px;object-fit:cover;border-radius:7px;background:var(--cream)}.product .meta{flex:1;min-width:0}.product strong{display:block}.product small{color:var(--muted)}.product button{padding:8px 10px}
+#photo-preview{display:flex;gap:8px;flex-wrap:wrap;margin-top:10px}#photo-preview img{width:70px;height:65px;object-fit:cover;border-radius:7px;border:1px solid var(--line)}
+.status{font-size:12px;font-weight:700;color:#287653}.help{font-size:12px;color:var(--muted);margin-top:6px}
+@media(max-width:760px){.layout{grid-template-columns:1fr}.wrap{margin:20px auto}.panel{padding:16px}header{padding:15px 18px}}
+</style></head>
+<body>
+<header><a href="./">← Desapega Móveis</a><span class="muted">Painel de administração</span></header>
+<main class="wrap">
+<h1>Gerenciar anúncios</h1><p class="muted">Cadastre, edite, marque como vendido ou exclua seus móveis.</p>
+<div class="notice"><strong>Como funciona:</strong> este painel não exige login e não altera o site publicado automaticamente. Ao terminar, clique em <b>Baixar produtos.js</b> e envie esse arquivo para a raiz do repositório no GitHub, substituindo o anterior. Só então as mudanças aparecem para os visitantes. Não compartilhe este endereço se não quiser que outras pessoas preparem arquivos de anúncios.</div>
+<div class="layout">
+<section class="panel">
+<h2 id="form-title">Novo anúncio</h2>
+<form id="product-form">
+<input type="hidden" id="product-id">
+<label for="name">Nome do móvel *</label><input id="name" required maxlength="100" placeholder="Ex.: Mesa de jantar">
+<div class="row"><div><label for="category">Categoria *</label><input id="category" required placeholder="Ex.: Sala"></div><div><label for="price">Preço (R$) *</label><input id="price" required type="number" min="0" step="0.01" placeholder="350,00"></div></div>
+<label for="description">Descrição</label><textarea id="description" placeholder="Estado de conservação, material, detalhes..."></textarea>
+<label for="dimensions">Dimensões</label><input id="dimensions" placeholder="Largura × profundidade × altura">
+<label for="photos">Adicionar fotos</label><input id="photos" type="file" accept="image/*" multiple>
+<p class="help">As fotos serão otimizadas para a web e incorporadas ao arquivo produtos.js. Prefira até 4 fotos por móvel.</p><div id="photo-preview"></div>
+<label for="status">Disponibilidade</label><select id="status"><option value="true">Disponível</option><option value="false">Vendido / oculto</option></select>
+<div class="actions"><button class="btn" type="submit">Salvar anúncio</button><button class="btn secondary" type="button" id="clear">Limpar</button></div>
+</form>
+</section>
+<section class="panel">
+<h2>Anúncios cadastrados <span id="count" class="muted"></span></h2>
+<div id="products-list"></div>
+<div class="actions"><button class="btn" id="export">Baixar produtos.js</button></div>
+<p class="help">Depois do download: GitHub → repositório desapega-moveis → Add file → Upload files → selecione produtos.js → Commit changes.</p>
+</section>
+</div></main>
+<script src="produtos.js"></script>
+<script>
+let items=(typeof produtos!=="undefined" && Array.isArray(produtos)?produtos:[]).map(p=>({...p,imagens:Array.isArray(p.imagens)?[...p.imagens]:[]}));
+let pendingPhotos=[];
+const $=id=>document.getElementById(id);
+const money=v=>Number(v||0).toLocaleString("pt-BR",{style:"currency",currency:"BRL"});
+function safe(v){return String(v??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));}
+function resetForm(){ $("product-form").reset();$("product-id").value="";$("form-title").textContent="Novo anúncio";pendingPhotos=[];$("photo-preview").innerHTML=""; }
+function render(){
+ $("count").textContent=`(${items.length})`;
+ $("products-list").innerHTML=items.map(p=>`<div class="product"><img src="${safe(p.imagens?.[0]?.src||p.imagem||"")}" alt=""><div class="meta"><strong>${safe(p.nome)}</strong><small>${money(p.preco)} · ${p.disponivel===false?"Vendido/oculto":"Disponível"}</small></div><button class="btn secondary" data-edit="${p.id}">Editar</button><button class="btn danger" data-delete="${p.id}">Excluir</button></div>`).join("")||'<p class="muted">Nenhum anúncio cadastrado.</p>';
+ document.querySelectorAll("[data-edit]").forEach(b=>b.onclick=()=>edit(b.dataset.edit));
+ document.querySelectorAll("[data-delete]").forEach(b=>b.onclick=()=>removeItem(b.dataset.delete));
+}
+function edit(id){const p=items.find(x=>String(x.id)===String(id));if(!p)return;
+ $("product-id").value=p.id;$("name").value=p.nome||"";$("category").value=p.categoria||"";$("price").value=p.preco??"";$("description").value=p.descricao||"";$("dimensions").value=p.dimensoes||"";$("status").value=String(p.disponivel!==false);pendingPhotos=[...(p.imagens||[])];$("photo-preview").innerHTML=pendingPhotos.map(x=>`<img src="${safe(x.src)}" alt="">`).join("");$("form-title").textContent="Editar anúncio";window.scrollTo({top:0,behavior:"smooth"});
+}
+function removeItem(id){if(!confirm("Excluir este anúncio?"))return;items=items.filter(p=>String(p.id)!==String(id));render();if(String($("product-id").value)===String(id))resetForm();}
+function fileToData(file){return new Promise((resolve,reject)=>{const r=new FileReader();r.onload=()=>{const im=new Image();im.onload=()=>{const max=1400,scale=Math.min(1,max/Math.max(im.width,im.height));const c=document.createElement("canvas");c.width=Math.round(im.width*scale);c.height=Math.round(im.height*scale);c.getContext("2d").drawImage(im,0,0,c.width,c.height);resolve(c.toDataURL("image/jpeg",.78));};im.onerror=reject;im.src=r.result;};r.onerror=reject;r.readAsDataURL(file);});}
+$("photos").addEventListener("change",async e=>{for(const file of [...e.target.files]){try{const src=await fileToData(file);pendingPhotos.push({src,legenda:file.name.replace(/\.[^.]+$/,"")});}catch(err){alert("Não foi possível carregar uma das fotos.");}}$("photo-preview").innerHTML=pendingPhotos.map(x=>`<img src="${safe(x.src)}" alt="">`).join("");});
+$("product-form").addEventListener("submit",e=>{e.preventDefault();const id=$("product-id").value||String(Math.max(0,...items.map(p=>Number(p.id)||0))+1);const p={id:Number(id)||id,nome:$("name").value.trim(),categoria:$("category").value.trim(),preco:Number($("price").value),descricao:$("description").value.trim(),dimensoes:$("dimensions").value.trim(),imagem:pendingPhotos[0]?.src||"",imagens:pendingPhotos,disponivel:$("status").value==="true"};const idx=items.findIndex(x=>String(x.id)===String(id));if(idx>=0)items[idx]=p;else items.push(p);render();resetForm();alert("Anúncio salvo neste painel. Para publicar, baixe produtos.js e envie ao GitHub.");});
+$("clear").onclick=resetForm;
+$("export").onclick=()=>{const source="/* Arquivo gerado pelo painel Desapega Móveis. */\nconst produtos = "+JSON.stringify(items,null,2)+";\n";const blob=new Blob([source],{type:"text/javascript;charset=utf-8"});const url=URL.createObjectURL(blob);const a=document.createElement("a");a.href=url;a.download="produtos.js";a.click();URL.revokeObjectURL(url);};
+render();
+</script></body></html>
