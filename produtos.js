@@ -1,4 +1,4 @@
-/* Arquivo gerado pelo painel Desapega Móveis. */
+/* Catálogo publicado pelo painel administrativo Desapega Móveis. */
 const produtos = [
   {
     "id": 1,
@@ -24,6 +24,30 @@ const produtos = [
       {
         "src": "imagens/balcao-cozinha-dimensoes.png",
         "legenda": "Desenho com dimensões informadas"
+      }
+    ],
+    "disponivel": true
+  },
+  {
+    "id": 2,
+    "nome": "Sofá Cama 1,90m",
+    "categoria": "Sala",
+    "preco": 300,
+    "descricao": "Funcionando perfeitamente e sem avarias. Possui 3 posições de inclinação.",
+    "dimensoes": "1,90 x 1,90 x 0,60",
+    "imagem": "imagens/produto-2-1.jpg",
+    "imagens": [
+      {
+        "src": "imagens/produto-2-1.jpg",
+        "legenda": "2. sofacama 2"
+      },
+      {
+        "src": "imagens/produto-2-2.jpg",
+        "legenda": "2. sofacama 3"
+      },
+      {
+        "src": "imagens/produto-2-3.jpg",
+        "legenda": "2. sofacama"
       }
     ],
     "disponivel": true
