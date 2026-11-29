@@ -67,6 +67,18 @@
     </div>
   </aside>
 
+
+  <div class="lightbox" id="lightbox" hidden aria-modal="true" role="dialog" aria-label="Visualização ampliada da foto">
+    <button class="lightbox-close" id="lightbox-close" type="button" aria-label="Fechar imagem">×</button>
+    <button class="lightbox-prev" id="lightbox-prev" type="button" aria-label="Foto anterior">‹</button>
+    <figure class="lightbox-figure">
+      <img id="lightbox-image" src="" alt="">
+      <figcaption id="lightbox-caption"></figcaption>
+    </figure>
+    <button class="lightbox-next" id="lightbox-next" type="button" aria-label="Próxima foto">›</button>
+    <p class="lightbox-hint">Clique fora da imagem ou pressione Esc para fechar</p>
+  </div>
+
   <div class="toast" id="toast" role="status" aria-live="polite"></div>
   <script src="produtos.js"></script>
   <script src="script.js"></script>

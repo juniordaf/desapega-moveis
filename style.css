@@ -14,3 +14,28 @@
 .gallery-thumb img{width:100%;height:100%;object-fit:cover;display:block}
 .product-dimensions{font-size:11px;color:var(--muted);line-height:1.5;margin:8px 0 0}
 .product-dimensions strong{color:var(--green)}
+
+/* Visualização ampliada: mostra a foto inteira, sem recorte */
+.product-photo{cursor:zoom-in}
+.product-dimensions{display:flex;flex-direction:column;gap:5px;background:#f5f3ef;border-left:3px solid var(--gold);border-radius:0 8px 8px 0;padding:10px 12px;margin:13px 0 0}
+.product-dimensions span{font-size:9px;letter-spacing:1.3px;font-weight:800;color:#8b795d}
+.product-dimensions strong{font-size:12px;line-height:1.55;color:var(--green);font-weight:700}
+.lightbox{position:fixed;inset:0;z-index:50;background:rgba(12,18,15,.94);display:flex;align-items:center;justify-content:center;padding:55px 70px 70px}
+.lightbox[hidden]{display:none}
+.lightbox-figure{margin:0;max-width:min(1100px,88vw);max-height:82vh;display:flex;flex-direction:column;align-items:center;gap:12px}
+.lightbox-figure img{display:block;max-width:100%;max-height:75vh;width:auto;height:auto;object-fit:contain;background:#fff;border-radius:5px}
+.lightbox-figure figcaption{color:#fff;text-align:center;font-size:13px}
+.lightbox-close,.lightbox-prev,.lightbox-next{position:absolute;border:1px solid #ffffff55;background:#ffffff18;color:#fff;border-radius:50%;cursor:pointer;display:grid;place-items:center}
+.lightbox-close{right:22px;top:18px;width:44px;height:44px;font-size:30px}
+.lightbox-prev,.lightbox-next{top:50%;transform:translateY(-50%);width:48px;height:48px;font-size:36px}
+.lightbox-prev{left:16px}.lightbox-next{right:16px}
+.lightbox-hint{position:absolute;bottom:18px;color:#ffffffa8;font-size:11px;margin:0}
+@media(max-width:600px){
+ .lightbox{padding:55px 48px 65px}
+ .lightbox-figure{max-width:100%;max-height:80vh}
+ .lightbox-figure img{max-height:70vh}
+ .lightbox-prev{left:5px}.lightbox-next{right:5px}
+ .lightbox-prev,.lightbox-next{width:38px;height:38px;font-size:28px}
+ .lightbox-close{right:10px;top:10px}
+ .product-dimensions strong{font-size:11px}
+}
