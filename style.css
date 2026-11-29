@@ -39,3 +39,11 @@
  .lightbox-close{right:10px;top:10px}
  .product-dimensions strong{font-size:11px}
 }
+
+
+/* Estado vendido: anúncio segue visível, sem opção de compra. */
+.gallery{position:relative}
+.sold-ribbon{position:absolute;top:14px;left:14px;z-index:2;background:#9f342e;color:#fff;font:800 12px Manrope,sans-serif;letter-spacing:1.4px;padding:9px 13px;border-radius:6px;box-shadow:0 3px 12px #0002}
+.product-sold .product-photo{filter:saturate(.78)}
+.sold-button{border:1px solid #e4c7c4;background:#fff2f1;color:#9f342e;padding:10px 15px;border-radius:9px;font-size:12px;font-weight:800;letter-spacing:1px;cursor:not-allowed}
+@media(max-width:760px){.sold-button{width:100%}}
