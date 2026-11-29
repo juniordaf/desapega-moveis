@@ -22,7 +22,7 @@ label{display:block;font-weight:700;font-size:13px;margin:12px 0 5px}input,texta
 <header><a href="./">← Desapega Móveis</a><span class="muted">Painel de administração</span></header>
 <main class="wrap">
 <h1>Gerenciar anúncios</h1><p class="muted">Cadastre, edite, marque como vendido ou exclua seus móveis.</p>
-<div class="notice"><strong>Como funciona:</strong> este painel não exige login e não altera o site publicado automaticamente. Ao terminar, clique em <b>Baixar produtos.js</b> e envie esse arquivo para a raiz do repositório no GitHub, substituindo o anterior. Só então as mudanças aparecem para os visitantes. Não compartilhe este endereço se não quiser que outras pessoas preparem arquivos de anúncios.</div>
+<div class="notice"><strong>Como funciona:</strong> este painel não exige login. As alterações ficam salvas neste navegador, mas não alteram o site publicado automaticamente. Ao terminar, clique em <b>Baixar produtos.js</b> e envie esse arquivo para a raiz do repositório no GitHub, substituindo o anterior. Só então as mudanças aparecem para os visitantes. Use sempre o mesmo navegador e dispositivo para recuperar os rascunhos. Não compartilhe este endereço se não quiser que outras pessoas preparem arquivos de anúncios.</div>
 <div class="layout">
 <section class="panel">
 <h2 id="form-title">Novo anúncio</h2>
@@ -47,7 +47,19 @@ label{display:block;font-weight:700;font-size:13px;margin:12px 0 5px}input,texta
 </div></main>
 <script src="produtos.js"></script>
 <script>
-let items=(typeof produtos!=="undefined" && Array.isArray(produtos)?produtos:[]).map(p=>({...p,imagens:Array.isArray(p.imagens)?[...p.imagens]:[]}));
+const STORAGE_KEY="desapega_moveis_admin_produtos_v1";
+const produtosIniciais=(typeof produtos!=="undefined" && Array.isArray(produtos)?produtos:[]);
+let items=(()=>{
+ try {
+  const saved=localStorage.getItem(STORAGE_KEY);
+  if(saved!==null){const parsed=JSON.parse(saved);if(Array.isArray(parsed))return parsed;}
+ } catch(err){console.warn("Não foi possível recuperar o rascunho salvo.",err);}
+ return produtosIniciais;
+})().map(p=>({...p,imagens:Array.isArray(p.imagens)?[...p.imagens]:[]})); 
+function persistItems(){
+ try { localStorage.setItem(STORAGE_KEY,JSON.stringify(items)); }
+ catch(err){ alert("Não foi possível salvar no navegador. As fotos podem estar muito grandes. Reduza a quantidade/tamanho das imagens e tente novamente."); throw err; }
+}
 let pendingPhotos=[];
 const $=id=>document.getElementById(id);
 const money=v=>Number(v||0).toLocaleString("pt-BR",{style:"currency",currency:"BRL"});
@@ -62,10 +74,10 @@ function render(){
 function edit(id){const p=items.find(x=>String(x.id)===String(id));if(!p)return;
  $("product-id").value=p.id;$("name").value=p.nome||"";$("category").value=p.categoria||"";$("price").value=p.preco??"";$("description").value=p.descricao||"";$("dimensions").value=p.dimensoes||"";$("status").value=String(p.disponivel!==false);pendingPhotos=[...(p.imagens||[])];$("photo-preview").innerHTML=pendingPhotos.map(x=>`<img src="${safe(x.src)}" alt="">`).join("");$("form-title").textContent="Editar anúncio";window.scrollTo({top:0,behavior:"smooth"});
 }
-function removeItem(id){if(!confirm("Excluir este anúncio?"))return;items=items.filter(p=>String(p.id)!==String(id));render();if(String($("product-id").value)===String(id))resetForm();}
+function removeItem(id){if(!confirm("Excluir este anúncio?"))return;items=items.filter(p=>String(p.id)!==String(id));persistItems();render();if(String($("product-id").value)===String(id))resetForm();}
 function fileToData(file){return new Promise((resolve,reject)=>{const r=new FileReader();r.onload=()=>{const im=new Image();im.onload=()=>{const max=1400,scale=Math.min(1,max/Math.max(im.width,im.height));const c=document.createElement("canvas");c.width=Math.round(im.width*scale);c.height=Math.round(im.height*scale);c.getContext("2d").drawImage(im,0,0,c.width,c.height);resolve(c.toDataURL("image/jpeg",.78));};im.onerror=reject;im.src=r.result;};r.onerror=reject;r.readAsDataURL(file);});}
 $("photos").addEventListener("change",async e=>{for(const file of [...e.target.files]){try{const src=await fileToData(file);pendingPhotos.push({src,legenda:file.name.replace(/\.[^.]+$/,"")});}catch(err){alert("Não foi possível carregar uma das fotos.");}}$("photo-preview").innerHTML=pendingPhotos.map(x=>`<img src="${safe(x.src)}" alt="">`).join("");});
-$("product-form").addEventListener("submit",e=>{e.preventDefault();const id=$("product-id").value||String(Math.max(0,...items.map(p=>Number(p.id)||0))+1);const p={id:Number(id)||id,nome:$("name").value.trim(),categoria:$("category").value.trim(),preco:Number($("price").value),descricao:$("description").value.trim(),dimensoes:$("dimensions").value.trim(),imagem:pendingPhotos[0]?.src||"",imagens:pendingPhotos,disponivel:$("status").value==="true"};const idx=items.findIndex(x=>String(x.id)===String(id));if(idx>=0)items[idx]=p;else items.push(p);render();resetForm();alert("Anúncio salvo neste painel. Para publicar, baixe produtos.js e envie ao GitHub.");});
+$("product-form").addEventListener("submit",e=>{e.preventDefault();const id=$("product-id").value||String(Math.max(0,...items.map(p=>Number(p.id)||0))+1);const p={id:Number(id)||id,nome:$("name").value.trim(),categoria:$("category").value.trim(),preco:Number($("price").value),descricao:$("description").value.trim(),dimensoes:$("dimensions").value.trim(),imagem:pendingPhotos[0]?.src||"",imagens:pendingPhotos,disponivel:$("status").value==="true"};const idx=items.findIndex(x=>String(x.id)===String(id));if(idx>=0)items[idx]=p;else items.push(p);persistItems();render();resetForm();alert("Anúncio salvo neste navegador. Ele continuará aqui quando você sair e voltar neste mesmo dispositivo/navegador. Para publicar na loja, baixe produtos.js e envie ao GitHub.");});
 $("clear").onclick=resetForm;
 $("export").onclick=()=>{const source="/* Arquivo gerado pelo painel Desapega Móveis. */\nconst produtos = "+JSON.stringify(items,null,2)+";\n";const blob=new Blob([source],{type:"text/javascript;charset=utf-8"});const url=URL.createObjectURL(blob);const a=document.createElement("a");a.href=url;a.download="produtos.js";a.click();URL.revokeObjectURL(url);};
 render();
