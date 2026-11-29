@@ -30,15 +30,30 @@ function renderProducts(){
   emptyCatalog.hidden = filtered.length>0;
   grid.innerHTML = filtered.map(p=>`
     <article class="product-card">
-      ${p.imagem ? `<img class="product-photo" src="${safe(p.imagem)}" alt="${safe(p.nome)}" loading="lazy" onerror="this.outerHTML='<div class=&quot;photo-placeholder&quot;>⌂</div>'">` : `<div class="photo-placeholder">⌂</div>`}
+      <div class="gallery">
+        <img class="product-photo" src="${safe((p.imagens&&p.imagens[0]?.src)||p.imagem||"")}" alt="${safe(p.nome)}" loading="lazy">
+        <div class="gallery-caption">${safe((p.imagens&&p.imagens[0]?.legenda)||"Foto do produto")}</div>
+        ${p.imagens&&p.imagens.length>1?`<div class="gallery-thumbs">${p.imagens.map((img,index)=>`<button class="gallery-thumb ${index===0?"active":""}" type="button" data-gallery="${safe(p.id)}" data-index="${index}" aria-label="Ver foto ${index+1}"><img src="${safe(img.src)}" alt=""></button>`).join("")}</div>`:""}
+      </div>
       <div class="product-info">
         <span class="product-category">${safe(p.categoria||"Móvel")}</span>
         <h3>${safe(p.nome)}</h3>
         <p class="product-description">${safe(p.descricao||"Consulte mais informações pelo WhatsApp.")}</p>
+        ${p.dimensoes?`<p class="product-dimensions"><strong>Dimensões:</strong> ${safe(p.dimensoes)}</p>`:""}
         <div class="product-bottom"><strong class="price">${money(p.preco)}</strong><button class="add-button" data-add="${safe(p.id)}">Adicionar +</button></div>
       </div>
     </article>`).join("");
   grid.querySelectorAll("[data-add]").forEach(btn=>btn.addEventListener("click",()=>addToCart(btn.dataset.add)));
+  grid.querySelectorAll("[data-gallery]").forEach(btn=>btn.addEventListener("click",()=>{
+    const product=produtos.find(p=>String(p.id)===btn.dataset.gallery);
+    const photo=product?.imagens?.[Number(btn.dataset.index)];
+    if(!photo)return;
+    const card=btn.closest(".product-card");
+    card.querySelector(".product-photo").src=photo.src;
+    card.querySelector(".product-photo").alt=photo.legenda||product.nome;
+    card.querySelector(".gallery-caption").textContent=photo.legenda||"Foto do produto";
+    card.querySelectorAll(".gallery-thumb").forEach(t=>t.classList.toggle("active",t===btn));
+  }));
 }
 function addToCart(id){
   const product=produtos.find(p=>String(p.id)===String(id));

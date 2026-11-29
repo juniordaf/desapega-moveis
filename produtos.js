@@ -1,23 +1,23 @@
 /*
   CADASTRO MANUAL DOS MÓVEIS
-  1. Coloque as fotos na pasta "imagens".
-  2. Adicione um objeto para cada móvel abaixo.
-  3. Para retirar um anúncio, apague o objeto correspondente.
-  4. Salve e publique as alterações no GitHub Pages.
-
-  Exemplo:
-  {
-    id: 1,
-    nome: "Mesa de jantar",
-    categoria: "Mesas",
-    preco: 450.00,
-    descricao: "Mesa de madeira em bom estado.",
-    imagem: "imagens/mesa.jpg",
-    disponivel: true
-  }
-
-  Use nomes de arquivo sem espaços e acentos, por exemplo: mesa-jantar.jpg
+  Para adicionar um móvel, copie um objeto e altere os campos.
+  Para excluir, remova o objeto ou use disponivel: false.
 */
 const produtos = [
-  // Seus anúncios entrarão aqui.
+  {
+    id: 1,
+    nome: "Balcão de Cozinha com Tampo",
+    categoria: "Cozinha",
+    preco: 350.00,
+    descricao: "Balcão com acabamento amadeirado e tampo preto. Consulte pelo WhatsApp os detalhes de conservação e disponibilidade.",
+    dimensoes: "120,1 cm (largura) × 53,3 cm (profundidade) × 92,8 cm (altura)",
+    imagem: "imagens/balcao-cozinha-frente.jpeg",
+    imagens: [
+      { src: "imagens/balcao-cozinha-frente.jpeg", legenda: "Foto real — vista externa" },
+      { src: "imagens/balcao-cozinha-interior.jpeg", legenda: "Foto real — interior do balcão" },
+      { src: "imagens/balcao-cozinha-ilustracao.png", legenda: "Imagem ilustrativa do modelo" },
+      { src: "imagens/balcao-cozinha-dimensoes.png", legenda: "Desenho com dimensões informadas" }
+    ],
+    disponivel: true
+  }
 ];
