@@ -51,5 +51,25 @@ const produtos = [
       }
     ],
     "disponivel": false
+  },
+  {
+    "id": 3,
+    "nome": "Paneleiro vertical de Cozinha 60 Cm 3 Gavetas Bartira",
+    "categoria": "Cozinha",
+    "preco": 445,
+    "descricao": "Torre de Cozinha 60 cm Bartira.\n\nDobradicas em 35mm com amortecimento Slowmotion, dobradica com amortecedor incorporado para fechamento suave de portas, puxadores em perfil aluminio na cor bronze e pes em PS (poliestireno) na cor preta com regulagem de altura.\n\nPossui 3 prateleiras (4 espaços), 2 gavetas e 1 gavetão com corredicas metalicas telescopicas. Projetado com altura de 220cm e profundidade de 50cm para acomodar seus utensilios e manter tudo organizado, perfeito para sua cozinha.",
+    "dimensoes": "220cm x 60cm x 50cm",
+    "imagem": "imagens/produto-3-1.jpg",
+    "imagens": [
+      {
+        "src": "imagens/produto-3-1.jpg",
+        "legenda": "1001030716"
+      },
+      {
+        "src": "imagens/produto-3-2.jpg",
+        "legenda": "1001030717"
+      }
+    ],
+    "disponivel": true
   }
 ];
