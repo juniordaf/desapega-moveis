@@ -26,7 +26,7 @@ function base64Utf8(value) {
   return btoa(binary);
 }
 function decodeBase64Utf8(value) {
-  const binary = atob(String(value || "").replace(/\\s/g, ""));
+  const binary = atob(String(value || "").replace(/\s/g, ""));
   const bytes = Uint8Array.from(binary, char => char.charCodeAt(0));
   return new TextDecoder().decode(bytes);
 }
@@ -35,8 +35,8 @@ function referencedImagePaths(products) {
   for (const product of products || []) {
     const candidates = [product?.imagem, ...(Array.isArray(product?.imagens) ? product.imagens.map(photo => photo?.src) : [])];
     for (const candidate of candidates) {
-      const path = String(candidate || "").replace(/^\\.\\//, "");
-      if (/^imagens\\/[a-zA-Z0-9._-]+$/.test(path)) paths.add(path);
+      const path = String(candidate || "").replace(/^\.\//, "");
+      if (/^imagens\/[a-zA-Z0-9._-]+$/.test(path)) paths.add(path);
     }
   }
   return paths;
@@ -136,7 +136,7 @@ async function publish(request, env, origin) {
     let previousProducts = [];
     if (previousCatalog.response.ok && previousCatalog.body?.content) {
       const oldSource = decodeBase64Utf8(previousCatalog.body.content);
-      const oldMatch = oldSource.match(/const\\s+produtos\\s*=\\s*(\\[[\\s\\S]*\\])\\s*;?/);
+      const oldMatch = oldSource.match(/const\s+produtos\s*=\s*(\[[\s\S]*\])\s*;?/);
       if (!oldMatch) throw new Error("Não foi possível interpretar o catálogo atual. Nenhuma publicação foi feita.");
       previousProducts = JSON.parse(oldMatch[1]);
       if (!Array.isArray(previousProducts)) throw new Error("O catálogo publicado possui formato inválido.");
