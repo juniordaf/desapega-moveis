@@ -1,0 +1,9 @@
+name = "desapega-moveis-publisher"
+main = "worker.js"
+compatibility_date = "2026-11-29"
+
+[vars]
+GITHUB_OWNER = "juniordaf"
+GITHUB_REPO = "desapega-moveis"
+GITHUB_BRANCH = "main"
+ALLOWED_ORIGIN = "https://juniordaf.github.io"
