@@ -198,8 +198,14 @@ $("publish").addEventListener("click",async()=>{
   const result=await response.json().catch(()=>({}));
   if(!response.ok||!result.ok)throw new Error(result.error||`Falha na publicação (HTTP ${response.status}).`);
   items=result.products;await persistItems();render();$("publish-key").value="";
-  status.textContent="Publicado no GitHub com sucesso. O site pode levar alguns minutos para atualizar.";status.className="status ok";
-  alert("Catálogo publicado com sucesso! Aguarde alguns minutos e atualize a loja.");
+  const cleanupWarnings=Array.isArray(result.cleanupWarnings)?result.cleanupWarnings:[];
+  status.textContent=cleanupWarnings.length
+   ? `Catálogo publicado, mas ${cleanupWarnings.length} foto(s) antiga(s) não puderam ser removidas do repositório. Consulte os detalhes no GitHub.`
+   : `Publicado no GitHub com sucesso. ${Number(result.deletedImages||0)} foto(s) sem uso removida(s). O site pode levar alguns minutos para atualizar.`;
+  status.className=cleanupWarnings.length?"status error":"status ok";
+  alert(cleanupWarnings.length
+   ? `Catálogo publicado. Atenção: ${cleanupWarnings.length} foto(s) antiga(s) não foram removidas automaticamente. O catálogo já não as exibe.`
+   : "Catálogo publicado com sucesso! Aguarde alguns minutos e atualize a loja.");
  }catch(error){status.textContent="Não foi possível publicar: "+error.message;status.className="status error";alert("Erro na publicação: "+error.message);}
  finally{button.disabled=false;button.textContent="Publicar no site";}
 });
