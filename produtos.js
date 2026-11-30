@@ -91,5 +91,29 @@ const produtos = [
       }
     ],
     "disponivel": true
+  },
+  {
+    "id": 5,
+    "nome": "Cama box de mola solteiro",
+    "categoria": "Quarto",
+    "preco": 225,
+    "descricao": "Cama box de mola solteiro.",
+    "dimensoes": "203 x 96 x 61",
+    "imagem": "imagens/produto-5-1.jpg",
+    "imagens": [
+      {
+        "src": "imagens/produto-5-1.jpg",
+        "legenda": "1001031864"
+      },
+      {
+        "src": "imagens/produto-5-2.jpg",
+        "legenda": "1001031883"
+      },
+      {
+        "src": "imagens/produto-5-3.jpg",
+        "legenda": "1001031863"
+      }
+    ],
+    "disponivel": true
   }
 ];
