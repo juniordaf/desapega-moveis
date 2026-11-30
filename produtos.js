@@ -71,5 +71,25 @@ const produtos = [
       }
     ],
     "disponivel": true
+  },
+  {
+    "id": 4,
+    "nome": "Armario de Cozinha 3 portas",
+    "categoria": "Cozinha",
+    "preco": 315,
+    "descricao": "Organize sua cozinha com este armário funcional e elegante. Com 3 portas, oferece amplo espaço para seus utensílios e mantimentos. Design moderno que combina com qualquer decoração.",
+    "dimensoes": "",
+    "imagem": "imagens/produto-4-1.jpg",
+    "imagens": [
+      {
+        "src": "imagens/produto-4-1.jpg",
+        "legenda": "1001030867"
+      },
+      {
+        "src": "imagens/produto-4-2.jpg",
+        "legenda": "1001030868"
+      }
+    ],
+    "disponivel": true
   }
 ];
