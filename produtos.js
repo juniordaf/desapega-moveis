@@ -96,7 +96,7 @@ const produtos = [
     "id": 5,
     "nome": "2 Camas box de mola solteiro",
     "categoria": "Quarto",
-    "preco": 285,
+    "preco": 200,
     "descricao": "2 unidades de cama box de mola solteiro.",
     "dimensoes": "203 x 96 x 61",
     "imagem": "imagens/produto-5-1.jpg",
